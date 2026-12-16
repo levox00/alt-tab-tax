@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title description">
+  <title id="title">Alt-Tab Tax</title>
+  <desc id="description">Productivity tax evasion. A pixel ghost in sunglasses makes off with the Alt and Tab keys.</desc>
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#9584ee" stroke-opacity=".14" stroke-width="1.5"/>
+    </pattern>
+    <radialGradient id="glow">
+      <stop stop-color="#5636ac"/>
+      <stop offset="1" stop-color="#19152e" stop-opacity="0"/>
+    </radialGradient>
+    <!-- A nine-row arcade alphabet, built from filled pixels. -->
+    <path id="a" fill-rule="evenodd" d="M0 9V2H1V1H2V0H5V1H6V2H7V9H5V7H2V9ZM2 5H5V3H4V2H3V3H2Z"/>
+    <path id="l" d="M0 0H2V7H6V9H0Z"/>
+    <path id="t" d="M0 0H7V2H4.5V9H2.5V2H0Z"/>
+    <path id="b" fill-rule="evenodd" d="M0 0H6V1H7V4H6V5H7V8H6V9H0ZM2 2V3.5H5V2ZM2 5.5V7H5V5.5Z"/>
+    <path id="x" d="M0 0H2V2H3V3H4V2H5V0H7V3H6V4H5V5H6V6H7V9H5V7H4V6H3V7H2V9H0V6H1V5H2V4H1V3H0Z"/>
+    <g id="chord">
+      <use xlink:href="#a"/>
+      <use xlink:href="#l" x="8"/>
+      <use xlink:href="#t" x="15"/>
+      <path d="M23 3.5H27V5.5H23Z"/>
+      <use xlink:href="#t" x="28"/>
+      <use xlink:href="#a" x="36"/>
+      <use xlink:href="#b" x="44"/>
+    </g>
+    <g id="tax">
+      <use xlink:href="#t"/>
+      <use xlink:href="#a" x="8"/>
+      <use xlink:href="#x" x="16"/>
+    </g>
+    <path id="spark" d="M-3-15H3V-6H6V-3H15V3H6V6H3V15H-3V6H-6V3H-15V-3H-6V-6H-3Z"/>
+    <g id="key">
+      <path d="M-57-29H-50V-36H50V-29H57V-21H63V34H56V42H-56V34H-63V-21H-57Z" fill="#100d22"/>
+      <path d="M-56-15H56V29H50V35H-50V29H-56Z" fill="#6b4bc1"/>
+      <rect x="-51" y="-29" width="102" height="54" rx="8" fill="#b8a5ff"/>
+      <rect x="-51" y="-29" width="102" height="47" rx="8" fill="#f3efff"/>
+    </g>
+  </defs>
+  <path fill="#141127" d="M0 0H1200V330H0Z"/>
+  <ellipse cx="1000" cy="170" rx="415" ry="320" fill="url(#glow)"/>
+  <path fill="url(#grid)" d="M0 0H1200V330H0Z"/>
+
+  <!-- Letterpress shadows and the terminal prompt. -->
+  <g transform="translate(59 82) scale(10 11)">
+    <use xlink:href="#chord" y=".85" fill="#7961c5"/>
+    <use xlink:href="#tax" x="54" y=".85" fill="#4a8f51"/>
+    <use xlink:href="#chord" fill="#f6f3ff"/>
+    <use xlink:href="#tax" x="54" fill="#c0ff58"/>
+  </g>
+  <path d="M61 220H69V224H73V228H77V232H81V240H77V244H73V248H69V252H61V244H65V240H69V232H65V228H61Z" fill="#c0ff58"/>
+  <text x="100" y="249" fill="#e1d9ff" font-family="Consolas, 'Liberation Mono', monospace" font-size="38" font-weight="bold">Productivity tax evasion.</text>
+
+  <!-- Speed lines and collectible sparks. -->
+  <g fill="#9475ff">
+    <path d="M840 112H985V120H840ZM870 133H995V141H870ZM842 218H990V226H842ZM820 243H972V251H820Z"/>
+    <use xlink:href="#spark" transform="translate(725 235) scale(.65)"/>
+    <use xlink:href="#spark" transform="translate(1143 131) scale(.75)"/>
+  </g>
+  <g fill="#c0ff58">
+    <use xlink:href="#spark" x="890" y="65"/>
+    <use xlink:href="#spark" transform="translate(1134 72) scale(1.25)"/>
+    <use xlink:href="#spark" transform="translate(852 279) scale(.7)"/>
+  </g>
+  <g transform="translate(1004 146) rotate(-7)">
+    <!-- Ghost. -->
+    <path fill="#100d22" d="M-108 80V-38H-98V-58H-88V-73H-72V-86H-53V-97H-31V-106H31V-97H53V-86H72V-73H88V-58H98V-38H108V80H88V92H49V77H23V100H-23V77H-49V92H-88V80Z"/>
+    <path fill="#c0ff58" d="M-100 72V-30H-90V-50H-80V-65H-64V-78H-45V-89H-23V-98H23V-89H45V-78H64V-65H80V-50H90V-30H100V72H80V84H57V69H15V92H-15V69H-57V84H-80V72Z"/>
+    <path fill="#83d34d" d="M80-30H90V-30H100V72H80V84H57V69H15V92H-15V69H-57V84H-80V72H-100V55H65V40H80Z"/>
+    <path d="M-70-41V-54H-55V-67H-36V-77H-18V-67H-30V-57H-47V-44H-60V-35H-70Z" fill="#f2ffd1"/>
+    <!-- Shades. -->
+    <path fill="#100d22" d="M-100-25H94V-10H85V12H75V22H27V12H17V-4H-3V12H-13V22H-61V12H-71V-10H-100Z"/>
+    <path fill="#fff" d="M-59-14H-46V-4H-55V5H-65V-5H-59ZM-38-14H-30V-6H-38ZM35-14H48V-4H39V5H29V-5H35ZM56-14H64V-6H56Z"/>
+    <path fill="#100d22" d="M-12 28H-2V35H17V28H27V42H17V49H-2V42H-12Z"/>
+  </g>
+  <!-- Stolen keycaps. -->
+  <g fill="#201635">
+    <g transform="translate(942 246) rotate(9)">
+      <use xlink:href="#key"/>
+      <g transform="translate(-36 -19) scale(3.3 3)">
+        <use xlink:href="#a"/>
+        <use xlink:href="#l" x="8"/>
+        <use xlink:href="#t" x="15"/>
+      </g>
+    </g>
+    <g transform="translate(1087 231) rotate(-13)">
+      <use xlink:href="#key"/>
+      <g transform="translate(-38 -19) scale(3.3 3)">
+        <use xlink:href="#t"/>
+        <use xlink:href="#a" x="8"/>
+        <use xlink:href="#b" x="16"/>
+      </g>
+    </g>
+  </g>
+</svg>
