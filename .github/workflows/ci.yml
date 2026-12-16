@@ -50,7 +50,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node tests/mcp.mjs ./taxfree.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          tar.exe -a -cf alt-tab-tax-${{ matrix.platform }}.zip taxfree.exe README.md AGENTS.md THIRD_PARTY_NOTICES.txt docs/banner.svg docs/de.md
+          tar.exe -a -cf alt-tab-tax-${{ matrix.platform }}.zip taxfree.exe README.md AGENTS.md THIRD_PARTY_NOTICES.txt docs/banner.svg docs/de.md docs/zh-CN.md docs/ja.md docs/ko.md docs/es.md docs/pt-BR.md docs/fr.md
       - name: Build and verify Unix
         if: runner.os != 'Windows'
         shell: bash
@@ -58,7 +58,7 @@ jobs:
           go build -trimpath -ldflags '-s -w' -o taxfree ./cmd/taxfree
           node tests/unix.mjs ./taxfree
           node tests/mcp.mjs ./taxfree
-          tar -czf alt-tab-tax-${{ matrix.platform }}.tar.gz taxfree README.md AGENTS.md THIRD_PARTY_NOTICES.txt docs/banner.svg docs/de.md
+          tar -czf alt-tab-tax-${{ matrix.platform }}.tar.gz taxfree README.md AGENTS.md THIRD_PARTY_NOTICES.txt docs/banner.svg docs/de.md docs/zh-CN.md docs/ja.md docs/ko.md docs/es.md docs/pt-BR.md docs/fr.md
       - name: Save tested package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -1,5 +1,7 @@
 # Alt-Tab Tax
 
+[English](../README.md) · **Deutsch** · [简体中文](zh-CN.md) · [日本語](ja.md) · [한국어](ko.md) · [Español](es.md) · [Português (Brasil)](pt-BR.md) · [Français](fr.md)
+
 **Du spielst. Dein Agent baut. PowerShell sitzt am Katzentisch.**
 
 [**Installation**](#installation) · [Downloads](https://github.com/levox00/alt-tab-tax/releases/latest) · [Agentenregeln](../AGENTS.md) · [Technik und Tests](../README.md)
