@@ -2,30 +2,73 @@
 
 **Du spielst. Dein Agent baut. PowerShell sitzt am Katzentisch.**
 
-[Downloads für Windows, macOS und Linux](https://github.com/levox00/alt-tab-tax/releases/latest) · [Agentenregeln](../AGENTS.md) · [Technik und Tests](../README.md)
+[**Installation**](#installation) · [Downloads](https://github.com/levox00/alt-tab-tax/releases/latest) · [Agentenregeln](../AGENTS.md) · [Technik und Tests](../README.md)
 
-## Passende Version auswählen
+## Installation
 
-| System | Paket | Fokusschutz |
+**Dein Agent übernimmt das Setup. Du bleibst im 1v1.** Kopiere den Prompt in deinen Coding-Agenten. Er fragt zuerst, wo Alt-Tab Tax gelten soll.
+
+```text
+Richte Alt-Tab Tax ein. Frag mich zuerst, wo es gelten soll, und warte
+auf meine Antwort.
+1. Global – für alle meine Projekte in diesem Client
+2. Nur für das aktuelle Projekt – ab dem Projektstamm
+3. Für einen bestimmten Ordner – frag nach dem Pfad und ob verschachtelte
+   Repos dazugehören sollen
+
+Nutze vor meiner Antwort keine Tools, lade nichts herunter und ändere nichts.
+Folge dann der manuellen Anleitung in https://github.com/levox00/alt-tab-tax#install
+Lade das Paket für mein System und meine CPU. Prüfe vor dem Entpacken die
+Prüfsumme. Richte taxfree als MCP-Server ein und ergänze die Fokusregeln
+nur im gewählten Bereich. Behalte Einstellungen und Berechtigungen bei.
+Vermeide Duplikate. Kann der Client den Bereich nicht genau einhalten,
+frag vor Änderungen nach. Nenne geänderte Pfade. Teste run_quiet mit focus-ok
+im gewählten Bereich. Falls erst ein Neustart nötig ist, erklär mir den Test.
+```
+
+<details>
+<summary><strong>🛠️ Manuelle Installation</strong> · Downloads, Geltungsbereich, MCP und Kurztest</summary>
+
+### 1. Passende Version auswählen
+
+| System | Download | Fokusschutz |
 | --- | --- | --- |
-| Windows | x64, ZIP | Eigener unsichtbarer Win32-Desktop und ein Prozessjob pro Aufruf |
-| macOS | Apple Silicon (ARM64) oder Intel (x64), tar.gz | Separate Prozesssitzung. Ein Profil beschränkt den Kontakt zu WindowServer und Launch Services und blockiert die Systemprogramme `open` und `osascript` |
-| Linux | x64 oder ARM64, tar.gz | Separate Prozesssitzung, privates Laufzeitverzeichnis und keine geerbte Verbindung zu X11, Wayland oder dem D-Bus der Sitzung |
+| Windows 10/11 | [x64 ZIP](https://github.com/levox00/alt-tab-tax/releases/latest/download/alt-tab-tax-windows-x64.zip) | Eigener unsichtbarer Win32-Desktop und ein Prozessjob pro Aufruf |
+| macOS | [Apple Silicon](https://github.com/levox00/alt-tab-tax/releases/latest/download/alt-tab-tax-macos-arm64.tar.gz) · [Intel](https://github.com/levox00/alt-tab-tax/releases/latest/download/alt-tab-tax-macos-x64.tar.gz) | Separate Prozesssitzung. Ein Profil beschränkt den Kontakt zu WindowServer und Launch Services und blockiert die Systemprogramme `open` und `osascript` |
+| Linux | [x64](https://github.com/levox00/alt-tab-tax/releases/latest/download/alt-tab-tax-linux-x64.tar.gz) · [ARM64](https://github.com/levox00/alt-tab-tax/releases/latest/download/alt-tab-tax-linux-arm64.tar.gz) | Separate Prozesssitzung, privates Laufzeitverzeichnis und keine geerbte Verbindung zu X11, Wayland oder dem D-Bus der Sitzung |
 
 Auf macOS und Linux sind CLI-Programme und Headless-Modi vorgesehen. Ein zweiter grafischer Desktop entsteht dabei nicht. macOS benötigt das [als veraltet gekennzeichnete sandbox-exec](https://man.freebsd.org/cgi/man.cgi?query=sandbox-exec&sektion=1&manpath=macOS+26.7). Wenn das Profil fehlschlägt, gibt es keinen ungeschützten Ersatzstart. Die Downloads haben keine Herausgebersignatur und die Mac-Builds sind nicht notarisiert. Alternativ kannst du [aus dem Quellcode bauen](../README.md#build-and-test).
 
-Nach dem Entpacken auf macOS oder Linux im Paketordner ausführen.
+Lade [SHA256SUMS.txt](https://github.com/levox00/alt-tab-tax/releases/latest/download/SHA256SUMS.txt) aus demselben Release. Vergleiche vor dem Entpacken die Prüfsumme des **Archivs** mit dem Eintrag für den exakten Dateinamen. Brich bei einer Abweichung ab.
+
+- **Windows** – Prüfe die ZIP-Datei in PowerShell mit `Get-FileHash .\alt-tab-tax-windows-x64.zip -Algorithm SHA256`. Entpacke sie zum Beispiel nach `C:\Tools\AltTabTax`.
+- **macOS** – Nutze `shasum -a 256 alt-tab-tax-macos-arm64.tar.gz` (bei Intel mit `x64`).
+- **Linux** – Nutze `sha256sum alt-tab-tax-linux-x64.tar.gz` (bei ARM mit `arm64`).
+
+Unter macOS und Linux führst du nach dem Entpacken im Paketordner diese Befehle aus.
 
 ```sh
-./taxfree --check
-./taxfree --timeout 30s -- /bin/echo focus-ok
 mkdir -p "$HOME/.local/bin"
 install -m 755 taxfree "$HOME/.local/bin/taxfree"
 ```
 
-## Einrichtung
+### 2. Geltungsbereich wählen
 
-1. Trage den tatsächlichen absoluten Programmpfad in der [Codex-Konfiguration](https://developers.openai.com/codex/mcp/) des Projekts ein. Ersetze den Windows-Pfad auf dem Mac zum Beispiel durch `/Users/alex/.local/bin/taxfree`, auf Linux durch `/home/alex/.local/bin/taxfree`.
+Eine Programmdatei reicht für mehrere Projekte. Wähle für [Codex](https://developers.openai.com/codex/mcp/) **eine Zeile** für die [Agentenregeln](https://developers.openai.com/codex/guides/agents-md/) und die MCP-Konfiguration.
+
+| Bereich | Agentenregeln | MCP-Konfiguration |
+| --- | --- | --- |
+| Alle Projekte deines Kontos | `~/.codex/AGENTS.md` | `~/.codex/config.toml` |
+| Nur das aktuelle Projekt | `<Projekt>/AGENTS.md` | `<Projekt>/.codex/config.toml` |
+| Bestimmter Ordner | `<Ordner>/AGENTS.md` | `<Ordner>/.codex/config.toml` |
+
+Falls du `CODEX_HOME` gesetzt hast, ersetzt es `~/.codex`. Codex lädt die Projektkonfiguration nur in vertrauenswürdigen Projekten. Starte die Sitzung im gewählten Ordner. Verschachtelte Git-Repos können einen eigenen Projektstamm haben und übergeordnete Dateien überspringen. Richte jedes gewünschte Unter-Repo dann separat ein. Prüfe bei lokaler Einrichtung, ob bereits globale Regeln gelten.
+
+### 3. Agenten verbinden
+
+Ergänze die ausgewählte Anleitungsdatei um die [Fokusregeln](../AGENTS.md). Hat dort eine aktive `AGENTS.override.md` Vorrang, ergänze diese. Behalte vorhandene Anweisungen und Berechtigungen bei.
+
+Ergänze oder aktualisiere den folgenden Abschnitt genau einmal in der gewählten Konfiguration. Setze bei `command` den **absoluten Pfad** ein, etwa `/Users/alex/.local/bin/taxfree` oder `/home/alex/.local/bin/taxfree`. Nutze bei anderen MCP-Clients denselben Programmaufruf als lokalen stdio-Server im gewünschten Bereich.
 
 ```toml
 [mcp_servers.taxfree]
@@ -34,8 +77,27 @@ args = ["--mcp"]
 tool_timeout_sec = 620
 ```
 
-2. Ergänze die vorhandene Projektanleitung um die Regeln aus [AGENTS.md](../AGENTS.md). Starte eine neue Agentensitzung. Prüfe im Werkzeugprotokoll, dass **jeder** Programmstart über `run_quiet` läuft. Auch Unteragenten müssen diese Regel kennen.
-3. Unter Windows misst `.\taxfree.exe --check 2>&1 | Out-String` in einer bereits geöffneten PowerShell zwölf Fokusversuche. Teste außerhalb einer Runde und wechsle während der Messung das Fenster nicht. Erwartet wird `foreground_changes=0`. Unter macOS und Linux prüft `taxfree --check` die Startumgebung ohne Fenster. Es misst dort keine Fokuswechsel.
+### 4. Verbindung testen
+
+Starte eine neue Agentensitzung im gewählten Ordner. Lass den Agenten **taxfree → run_quiet** mit den passenden Argumenten aufrufen. Erwarte `exit_code: 0` und `focus-ok` auf stdout. Prüfe im Werkzeugprotokoll, dass der Agent das Tool direkt nutzt. Ein vorgeschaltetes Terminal kann weiterhin den Fokus übernehmen.
+
+**macOS und Linux**
+
+```json
+{"program":"/bin/echo","args":["focus-ok"],"timeout_ms":5000}
+```
+
+**Windows**
+
+```json
+{"program":"cmd.exe","args":["/d","/s","/c","echo focus-ok"],"timeout_ms":5000}
+```
+
+</details>
+
+## Fokus prüfen
+
+Unter Windows misst `.\taxfree.exe --check 2>&1 | Out-String` in einer bereits geöffneten PowerShell zwölf Fokusversuche. Teste außerhalb einer Runde und wechsle während der Messung das Fenster nicht. Erwartet wird `foreground_changes=0`. Unter macOS und Linux prüft `taxfree --check` die Startumgebung ohne Fenster. Es misst dort keine Fokuswechsel.
 
 Der Agent startet taxfree direkt. Wenn er zuerst ein sichtbares Terminal öffnet, kommt der Schutz zu spät. Beim Ende des Hauptprozesses oder nach einem Timeout räumt taxfree unter Windows den Job und unter macOS und Linux die ursprüngliche Prozessgruppe auf. Abgekoppelte Unix-Prozesse können weiterlaufen. Das Zeitlimit beträgt standardmäßig zehn Minuten.
 

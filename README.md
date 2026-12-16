@@ -1,6 +1,6 @@
 ![Alt-Tab Tax. Productivity tax evasion.](docs/banner.svg)
 
-[**Downloads**](https://github.com/levox00/alt-tab-tax/releases/latest) · [Agent rules](AGENTS.md) · [Platform tests](https://github.com/levox00/alt-tab-tax/actions/workflows/ci.yml) · [Deutsch](docs/de.md)
+[**Install**](#install) · [Downloads](https://github.com/levox00/alt-tab-tax/releases/latest) · [Agent rules](AGENTS.md) · [Platform tests](https://github.com/levox00/alt-tab-tax/actions/workflows/ci.yml) · [Deutsch](docs/de.md)
 
 **Your agent can have the build. You're using the screen.**
 
@@ -8,7 +8,30 @@ It's a 1v1. Your coding agent has decided that now would be a great time to show
 
 `taxfree` runs unattended commands on Windows, macOS and Linux. It sends output and exit codes back to the caller. One executable, with a CLI and a local MCP server. No tray app, injected DLL or keyboard hook.
 
-## Pick your build
+## Install
+
+**Install with your agent** · Copy the prompt, pick a scope, get back to the match.
+
+```text
+Set up Alt-Tab Tax. First ask me where to enable it and wait for my answer.
+1. Global — all my projects in this client
+2. This project only — use the current project root
+3. A specific directory — ask for its path and whether to include nested repos
+
+Before my answer, don't run tools, download anything or edit files.
+Then follow the manual setup in https://github.com/levox00/alt-tab-tax#install
+Download the build for my OS and CPU. Verify its checksum before extracting.
+Configure taxfree MCP and merge the focus rules only in the chosen scope.
+Keep existing settings and approvals. Avoid duplicate entries.
+If the client can't honor that scope, ask me before changing anything.
+Report changed paths. Test run_quiet with focus-ok in the chosen scope.
+If a restart is needed first, tell me how to finish the test.
+```
+
+<details>
+<summary><strong>🛠️ Manual install</strong> · Downloads, scope, MCP config and a quick test</summary>
+
+### 1. Pick your build
 
 | Platform | Download | What keeps it quiet |
 | --- | --- | --- |
@@ -18,19 +41,36 @@ It's a 1v1. Your coding agent has decided that now would be a great time to show
 
 On Linux and macOS, use CLI and headless tools. These platforms do **not** create a second graphical desktop. A GUI-dependent task may fail. macOS requires the [deprecated sandbox-exec utility](https://man.freebsd.org/cgi/man.cgi?query=sandbox-exec&sektion=1&manpath=macOS+26.7). If the system refuses the profile, taxfree never retries without it. The release binaries are unsigned by a publisher and the macOS downloads are not notarized. Build from source if your system requires it.
 
-On macOS or Linux, extract your archive and run from its directory.
+Download [SHA256SUMS.txt](https://github.com/levox00/alt-tab-tax/releases/latest/download/SHA256SUMS.txt) from the same release. Compare the hash of the **archive** with the entry for its exact filename before extracting. Stop on a mismatch.
+
+- **Windows** — Run `Get-FileHash .\alt-tab-tax-windows-x64.zip -Algorithm SHA256` in PowerShell. Extract the ZIP to a stable location such as `C:\Tools\AltTabTax`.
+- **macOS** — Run `shasum -a 256 alt-tab-tax-macos-arm64.tar.gz` (use `x64` on Intel).
+- **Linux** — Run `sha256sum alt-tab-tax-linux-x64.tar.gz` (use `arm64` on ARM).
+
+On macOS or Linux, extract the archive and run these commands from its directory.
 
 ```sh
-./taxfree --check
-./taxfree --timeout 30s -- /bin/echo focus-ok
 mkdir -p "$HOME/.local/bin"
 install -m 755 taxfree "$HOME/.local/bin/taxfree"
 ```
 
-## Connect your agent
+### 2. Choose where the agent uses it
 
-1. Use a stable path to the executable. Extract the ZIP on Windows. On macOS or Linux, use the absolute path from the previous step, for example `/Users/alex/.local/bin/taxfree` or `/home/alex/.local/bin/taxfree`.
-2. Connect the executable directly as a local stdio MCP server. For [Codex](https://developers.openai.com/codex/mcp/), merge this block into the trusted project's `.codex/config.toml` or your user config.
+One executable can serve multiple projects. In [Codex](https://developers.openai.com/codex/mcp/), choose **one row** for the [instructions](https://developers.openai.com/codex/guides/agents-md/) and MCP config.
+
+| Scope | Agent instructions | MCP config |
+| --- | --- | --- |
+| All projects for this user | `~/.codex/AGENTS.md` | `~/.codex/config.toml` |
+| Current project only | `<project>/AGENTS.md` | `<project>/.codex/config.toml` |
+| Specific directory | `<folder>/AGENTS.md` | `<folder>/.codex/config.toml` |
+
+If you set `CODEX_HOME`, use it in place of `~/.codex`. Codex loads project config only in trusted projects. Start the session in the chosen directory. A nested Git repo can have its own root and skip parent files. Repeat the project setup for each nested repo you want to include. Check for existing global rules before relying on a narrower scope.
+
+### 3. Connect your agent
+
+Merge the [focus rules](AGENTS.md) into the selected instructions. If an active `AGENTS.override.md` takes precedence there, merge into that file instead. Preserve existing instructions and approval settings.
+
+Add or update this table once in the selected config. Set `command` to the **absolute path** of your executable. On macOS or Linux that might be `/Users/alex/.local/bin/taxfree` or `/home/alex/.local/bin/taxfree`. For other MCP clients, use the same executable and argument as a local stdio server with the client's equivalent scope.
 
 ```toml
 [mcp_servers.taxfree]
@@ -39,25 +79,25 @@ args = ["--mcp"]
 tool_timeout_sec = 620
 ```
 
-3. Merge [AGENTS.md](AGENTS.md) into the project's agent instructions. Restart the client or open a fresh session. Verify that **every** command in the tool log uses `run_quiet`. An existing shell tool that launches PowerShell first can still interrupt you.
+### 4. Check the connection
 
-Try this tool call in the MCP client on macOS or Linux. Expect `exit_code: 0` and `focus-ok` on stdout.
+Start a fresh agent session in the chosen location. Ask it to call **taxfree → run_quiet** with the arguments for your platform. Expect `exit_code: 0` and `focus-ok` on stdout. Check the tool log for a direct call. A shell that opens PowerShell first can still interrupt you.
+
+**macOS and Linux**
 
 ```json
 {"program":"/bin/echo","args":["focus-ok"],"timeout_ms":5000}
 ```
 
-On Windows use the following arguments.
+**Windows**
 
 ```json
-{
-  "program": "cmd.exe",
-  "args": ["/d", "/s", "/c", "echo focus-ok"],
-  "timeout_ms": 5000
-}
+{"program":"cmd.exe","args":["/d","/s","/c","echo focus-ok"],"timeout_ms":5000}
 ```
 
 The optional `cwd` is an absolute path on the host. Output is UTF-8 text capped at 64 KiB per stream. Check `truncated` and `exit_code`. For binary data or larger logs, use the direct runner with pipes or write files.
+
+</details>
 
 **Trust boundary.** Only connect clients you trust to run programs with your account. The tool can access files and the network. Keep existing approval controls. There is no network listener. The focus protections are not a security boundary.
 
