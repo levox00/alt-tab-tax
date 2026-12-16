@@ -1,4 +1,4 @@
-// Command taxfree runs one unattended command on an isolated Win32 desktop.
+// Command taxfree runs one unattended command or serves a local MCP client.
 package main
 
 import (
@@ -11,7 +11,7 @@ import (
 	"github.com/levox00/alt-tab-tax/internal/isolation"
 )
 
-var version = "dev"
+var version = "0.2.0"
 
 func main() {
 	if len(os.Args) == 3 && os.Args[1] == "--focus-child" {
@@ -25,11 +25,11 @@ func main() {
 	timeout := flags.Duration("timeout", 10*time.Minute, "wall time limit, e.g. 30s or 1h")
 	printVersion := flags.Bool("version", false, "print version")
 	mcpMode := flags.Bool("mcp", false, "serve the run_quiet tool over local stdio")
-	check := flags.Bool("check", false, "measure foreground changes during an isolated window test")
+	check := flags.Bool("check", false, focus.CheckHelp)
 	flags.Usage = func() {
 		fmt.Fprintln(flags.Output(), "Alt-Tab Tax | Productivity tax evasion")
-		fmt.Fprintln(flags.Output(), "Usage: taxfree [--timeout 10m] -- program.exe [args...]")
-		fmt.Fprintln(flags.Output(), "Run an unattended Windows executable on a private desktop.")
+		fmt.Fprintln(flags.Output(), "Usage: taxfree [--timeout 10m] -- program [args...]")
+		fmt.Fprintln(flags.Output(), isolation.Description)
 		flags.PrintDefaults()
 	}
 	if len(os.Args) == 2 && (os.Args[1] == "--help" || os.Args[1] == "-h") {

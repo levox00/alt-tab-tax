@@ -1,0 +1,67 @@
+name: Cross-platform
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            platform: windows-x64
+          - runner: ubuntu-24.04
+            platform: linux-x64
+          - runner: ubuntu-24.04-arm
+            platform: linux-arm64
+          - runner: macos-15-intel
+            platform: macos-x64
+          - runner: macos-15
+            platform: macos-arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: go mod verify
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Build and verify Windows
+        if: runner.os == 'Windows'
+        run: |
+          go build -trimpath -ldflags '-H=windowsgui -s -w' -o taxfree.exe ./cmd/taxfree
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tests/mcp.mjs ./taxfree.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          tar.exe -a -cf alt-tab-tax-${{ matrix.platform }}.zip taxfree.exe README.md AGENTS.md THIRD_PARTY_NOTICES.txt docs/banner.svg docs/de.md
+      - name: Build and verify Unix
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          go build -trimpath -ldflags '-s -w' -o taxfree ./cmd/taxfree
+          node tests/unix.mjs ./taxfree
+          node tests/mcp.mjs ./taxfree
+          tar -czf alt-tab-tax-${{ matrix.platform }}.tar.gz taxfree README.md AGENTS.md THIRD_PARTY_NOTICES.txt docs/banner.svg docs/de.md
+      - name: Save tested package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.platform }}
+          path: alt-tab-tax-${{ matrix.platform }}.*
+          if-no-files-found: error

@@ -1,10 +1,10 @@
-// node tests/mcp.mjs .\bin\taxfree.exe
+// node tests/mcp.mjs <path to taxfree>
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 
-assert.equal(process.argv.length, 3, 'usage: node tests/mcp.mjs <taxfree.exe>')
+assert.equal(process.argv.length, 3, 'usage: node tests/mcp.mjs <taxfree>')
 const server = spawn(resolve(process.argv[2]), ['--mcp'], {
   shell: false,
   windowsHide: true,

@@ -13,12 +13,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/levox00/alt-tab-tax/internal/isolation"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"golang.org/x/sys/windows"
 )
 
 type request struct {
-	Program   string   `json:"program" jsonschema:"Windows executable path or name. Prefer absolute paths."`
+	Program   string   `json:"program" jsonschema:"Executable path or name. Prefer absolute paths."`
 	Args      []string `json:"args,omitempty" jsonschema:"Arguments as separate strings. No implicit shell."`
 	Cwd       string   `json:"cwd,omitempty" jsonschema:"Absolute working directory. Defaults to the server working directory."`
 	TimeoutMS int      `json:"timeout_ms,omitempty" jsonschema:"Time limit in milliseconds. Defaults to 600000. Maximum 86400000."`
@@ -49,7 +49,7 @@ func serve() error {
 	server := mcp.NewServer(&mcp.Implementation{Name: "taxfree", Version: version}, nil)
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "run_quiet",
-		Description: "Execute a trusted non-interactive Windows program on a private desktop as the current user. May modify files and access the network. Returns exit code and up to 64 KiB of UTF-8 per stream.",
+		Description: isolation.Description + " Use trusted non-interactive commands only. Runs as the current user with file and network access. Returns exit code and up to 64 KiB of UTF-8 per stream.",
 	}, runQuiet)
 	return server.Run(context.Background(), &mcp.StdioTransport{})
 }
@@ -74,7 +74,7 @@ func runQuiet(ctx context.Context, _ *mcp.CallToolRequest, r request) (*mcp.Call
 	args := []string{"--timeout", strconv.Itoa(r.TimeoutMS) + "ms", "--", r.Program}
 	cmd := exec.CommandContext(ctx, exe, append(args, r.Args...)...)
 	cmd.Dir = r.Cwd
-	cmd.SysProcAttr = &windows.SysProcAttr{CreationFlags: windows.CREATE_NO_WINDOW}
+	configureLauncher(cmd)
 	cmd.WaitDelay = 2 * time.Second
 	var stdout, stderr capture
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr

@@ -16,6 +16,8 @@ import (
 	"unsafe"
 )
 
+const CheckHelp = "measure foreground changes during an isolated window test"
+
 var (
 	user32       = syscall.NewLazyDLL("user32.dll")
 	currentTID   = syscall.NewLazyDLL("kernel32.dll").NewProc("GetCurrentThreadId")

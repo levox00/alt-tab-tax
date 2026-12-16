@@ -13,6 +13,7 @@ import (
 )
 
 const (
+	Description = "Run a Windows executable on a private Win32 desktop."
 	// ProcThreadAttributeValue(ProcThreadAttributeJobList, FALSE, TRUE, FALSE)
 	jobList     = 0x0002000d
 	launchError = 125
