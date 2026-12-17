@@ -15,7 +15,7 @@ It's a 1v1. Your coding agent has decided that now would be a great time to show
 **Install with your agent** · Copy the prompt, pick a scope, get back to the match.
 
 ```text
-Set up Alt-Tab Tax. First ask me where to enable it and wait for my answer.
+Set up Alt-Tab Tax by levox00. First ask me where to enable it and wait for my answer.
 1. Global — all my projects in this client
 2. This project only — use the current project root
 3. A specific directory — ask for its path and whether to include nested repos
