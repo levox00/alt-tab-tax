@@ -2,6 +2,10 @@
 
 **English** · [Deutsch](docs/de.md) · [简体中文](docs/zh-CN.md) · [日本語](docs/ja.md) · [한국어](docs/ko.md) · [Español](docs/es.md) · [Português (Brasil)](docs/pt-BR.md) · [Français](docs/fr.md)
 
+https://github.com/user-attachments/assets/8c7885d0-917b-4625-93c8-3d875eb6f8c2
+
+<sub>Made with <a href="https://github.com/theMikudev/NinoCut">NinoCut</a> &amp; <a href="https://github.com/anomalyco/baku">Baku</a>.</sub>
+
 [**Install**](#install) · [Downloads](https://github.com/levox00/alt-tab-tax/releases/latest) · [Agent rules](AGENTS.md) · [Platform tests](https://github.com/levox00/alt-tab-tax/actions/workflows/ci.yml)
 
 **Your agent can have the build. You're using the screen.**
