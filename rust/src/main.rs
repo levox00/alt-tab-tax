@@ -2,6 +2,10 @@
 
 use std::{env, process, time::Duration};
 
+mod history;
+mod mcp;
+mod output;
+
 #[cfg(windows)]
 #[path = "windows.rs"]
 mod platform;
@@ -44,7 +48,7 @@ fn duration(mut s: &str) -> Option<Duration> {
 
 fn usage() -> i32 {
     eprintln!(
-        "Usage: taxfree [--timeout 10m] -- program [args...]\n       taxfree --version | --doctor | --check-quiet | --check"
+        "Usage: taxfree [--timeout 10m] -- program [args...]\n       taxfree --mcp | --version | --doctor | --check-quiet | --check"
     );
     2
 }
@@ -52,6 +56,7 @@ fn usage() -> i32 {
 fn run(args: &[String]) -> Result<i32> {
     if let [flag] = args {
         match flag.as_str() {
+            "--mcp" => return mcp::serve(),
             "--version" => {
                 println!("taxfree {VERSION}");
                 return Ok(0);
@@ -68,10 +73,10 @@ fn run(args: &[String]) -> Result<i32> {
             _ => {}
         }
     }
-    if let [flag, mode, parent] = args {
-        if flag == "--probe-child" {
-            return platform::probe(mode, parent);
-        }
+    if let [flag, mode, parent] = args
+        && flag == "--probe-child"
+    {
+        return platform::probe(mode, parent);
     }
     let (timeout, rest) = match args {
         [flag, duration_arg, rest @ ..] if flag == "--timeout" => (duration(duration_arg), rest),
