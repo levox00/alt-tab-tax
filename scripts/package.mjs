@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import {copyFile, mkdir, mkdtemp, readFile, rm} from 'node:fs/promises'
+import {copyFile, mkdir, mkdtemp, readFile, realpath, rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {dirname, join, resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -15,7 +15,9 @@ const platform = os + '-' + process.arch
 const exe = win ? 'taxfree.exe' : 'taxfree'
 const tar = win ? join(process.env.SystemRoot,'System32','tar.exe') : '/usr/bin/tar'
 const archive = resolve('target', 'alt-tab-tax-' + platform + (win ? '.zip' : '.tar.gz'))
-const scratch = await mkdtemp(join(tmpdir(), 'taxfree bundle '))
+// Node resolves imported modules to physical paths. Compare the installer
+// output on the same basis when macOS exposes /private/var under /var.
+const scratch = await realpath(await mkdtemp(join(tmpdir(), 'taxfree bundle ')))
 const stage = join(scratch, 'stage')
 const unpacked = join(scratch, 'unpacked')
 const project = join(scratch, 'demo project')
@@ -60,10 +62,13 @@ try {
   assert.equal((await setup(opts)).paths.length,4)
   assert.equal((await setup({...opts,apply:true})).paths.length,4)
   const config = await readFile(join(project,'.codex','config.toml'),'utf8')
-  assert(config.includes('command = ' + JSON.stringify(program)))
+  const commands = [...config.matchAll(/^command = (.+)$/gm)]
+  assert.equal(commands.length,1)
+  const configured = JSON.parse(commands[0][1])
+  assert.equal(configured,program)
   assert(config.includes('args = ["--mcp"]'))
   assert.equal((await setup(opts)).paths.length,0)
-  process.stdout.write(run(process.execPath,['tests/mcp.mjs',program],process.cwd()))
+  process.stdout.write(run(process.execPath,['tests/mcp.mjs',configured],process.cwd()))
   await setup({...opts,apply:true,remove:true})
   const digest = createHash('sha256').update(await readFile(archive)).digest('hex')
   console.log('Verified',platform,version,check.trim(),digest)
