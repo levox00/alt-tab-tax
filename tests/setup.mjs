@@ -1,6 +1,6 @@
 // File-only scenarios in disposable scopes. No client or subprocess.
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { setup } from '../setup.mjs'
@@ -34,7 +34,9 @@ try {
     assert.equal((await setup(apply)).paths.length, 0)
     const replacement = join(tmp, 'next')
     await writeFile(replacement, 'placeholder')
-    assert.deepEqual((await setup({ ...apply, executable: replacement })).paths, [config])
+    // TMPDIR may be a symlink on macOS or use an 8.3 alias on Windows.
+    const expected = await realpath(config)
+    assert.deepEqual((await setup({ ...apply, executable: replacement })).paths, [expected])
     const skill = result.paths.find(p => p.endsWith('SKILL.md'))
     assert((await read(skill)).includes('name: alt-tab-tax'))
     const saved = await read(skill)
