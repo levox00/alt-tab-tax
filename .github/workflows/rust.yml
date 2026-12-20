@@ -1,0 +1,40 @@
+name: Rust rebuild
+
+on:
+  push:
+    branches: [codex/rust-rebuild]
+  pull_request:
+    paths: ['rust/**', 'tests/**', '.github/workflows/rust.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy --no-self-update
+      - run: cargo +stable fmt --manifest-path rust/Cargo.toml -- --check
+      - run: cargo +stable test --manifest-path rust/Cargo.toml --locked
+      - run: cargo +stable build --manifest-path rust/Cargo.toml --locked --release
+      - if: runner.os == 'Windows'
+        run: node rust/windows.mjs rust/target/release/taxfree.exe
+      - if: runner.os != 'Windows'
+        run: node tests/unix.mjs rust/target/release/taxfree
