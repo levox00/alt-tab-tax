@@ -40,3 +40,4 @@ jobs:
       - if: runner.os != 'Windows'
         run: node tests/unix.mjs rust/target/release/taxfree
       - run: node tests/mcp.mjs rust/target/release/taxfree${{ runner.os == 'Windows' && '.exe' || '' }}
+      - run: node rust/lifecycle.mjs rust/target/release/taxfree${{ runner.os == 'Windows' && '.exe' || '' }}

@@ -1,4 +1,37 @@
 use super::{Result, nonce, timeout_error};
+
+/// A tool can leave a pipe open by moving a descendant to another session.
+/// After the supervisor exits, give buffered output two seconds to drain.
+/// Report an incomplete log as an error instead of parking a reader forever.
+pub struct Pipe<T>(pub T, pub std::sync::Arc<std::sync::OnceLock<Instant>>);
+
+impl<T: io::Read + std::os::fd::AsRawFd> io::Read for Pipe<T> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let mut fd = libc::pollfd {
+            fd: self.0.as_raw_fd(),
+            events: libc::POLLIN,
+            revents: 0,
+        };
+        loop {
+            if self
+                .1
+                .get()
+                .is_some_and(|t| t.elapsed() >= Duration::from_secs(2))
+            {
+                return Err(io::Error::new(
+                    io::ErrorKind::TimedOut,
+                    "pipe still open after launcher exit",
+                ));
+            }
+            // This is the only reader. The owned descriptor stays valid through poll.
+            match unsafe { libc::poll(&mut fd, 1, 100) } {
+                -1 => return Err(io::Error::last_os_error()),
+                0 => continue,
+                _ => return self.0.read(buf),
+            }
+        }
+    }
+}
 use std::{
     env, fs, io,
     os::unix::{

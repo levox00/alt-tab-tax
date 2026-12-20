@@ -99,13 +99,83 @@ fn run(args: &[String]) -> Result<i32> {
     platform::launch(cmd, timeout)
 }
 
+// Compare the executable observed at initialization with its current
+// metadata. A moved or replaced server must be restarted before relaunch.
+#[derive(PartialEq)]
+struct Stamp {
+    size: u64,
+    modified: std::time::SystemTime,
+    #[cfg(unix)]
+    identity: (u64, u64),
+    #[cfg(windows)]
+    created: u64,
+}
+
+fn stamp(path: &std::path::Path) -> Option<Stamp> {
+    #[cfg(unix)]
+    use std::os::unix::fs::MetadataExt;
+    #[cfg(windows)]
+    use std::os::windows::fs::MetadataExt;
+    let m = path.metadata().ok()?;
+    if !m.is_file() {
+        return None;
+    }
+    Some(Stamp {
+        size: m.len(),
+        modified: m.modified().ok()?,
+        #[cfg(unix)]
+        identity: (m.dev(), m.ino()),
+        #[cfg(windows)]
+        created: m.creation_time(),
+    })
+}
+
+fn launcher() -> (&'static std::path::Path, &'static str) {
+    use std::{path::PathBuf, sync::OnceLock};
+    static AT_START: OnceLock<(PathBuf, Option<Stamp>)> = OnceLock::new();
+    let (path, initial) = AT_START.get_or_init(|| {
+        let exe = env::current_exe().unwrap_or_default();
+        let initial = stamp(&exe);
+        (exe, initial)
+    });
+    let now = stamp(path);
+    let state = if now.is_none() {
+        "unavailable"
+    } else if &now != initial {
+        "changed; restart the MCP server"
+    } else {
+        "available"
+    };
+    (path, state)
+}
+
 fn status(dir: Option<&str>) -> serde_json::Value {
     let cwd = env::current_dir().unwrap_or_default();
-    let exe = env::current_exe().unwrap_or_default();
-    let work = dir.map(std::path::Path::new).unwrap_or(&cwd);
-    serde_json::json!({"version":VERSION, "platform":format!("{}/{}", env::consts::OS,env::consts::ARCH),
-        "executable":exe,"launcher":if exe.is_file() {"available"}else{"unavailable"},
-        "server_cwd":cwd,"working_directory":if !work.is_absolute() {"absolute path required"} else if work.is_dir(){"available"}else{"unavailable"}})
+    let (exe, state) = launcher();
+    let work = dir
+        .filter(|d| !d.is_empty())
+        .map(std::path::Path::new)
+        .unwrap_or(&cwd);
+    let os = match env::consts::OS {
+        "macos" => "darwin",
+        x => x,
+    };
+    let arch = match env::consts::ARCH {
+        "x86_64" => "amd64",
+        "aarch64" => "arm64",
+        x => x,
+    };
+    let wd = if !work.is_absolute() {
+        "absolute path required"
+    } else if work.is_dir() {
+        "available"
+    } else if work.is_file() {
+        "not a directory"
+    } else {
+        "unavailable"
+    };
+    serde_json::json!({"version": VERSION,"platform": format!("{os}/{arch}"),
+        "executable":exe,"launcher":state,"server_cwd":cwd,"working_directory":wd})
 }
 
 fn timeout_error() -> i32 {

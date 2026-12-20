@@ -9,7 +9,6 @@ use super::{
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
-    env,
     io::{self, BufRead, Write},
     path::Path,
     process::{Command, Stdio},
@@ -22,7 +21,7 @@ use std::{
 };
 
 const MAX_REQUEST: usize = 1024 * 1024;
-const MAX_ACTIVE: usize = 8;
+const MAX_ACTIVE: usize = 16;
 type Cancel = Arc<AtomicBool>;
 
 #[derive(Deserialize)]
@@ -110,7 +109,11 @@ fn execute(args: Value, h: &History, cancel: &AtomicBool) -> Result<Value> {
     let retain = retain_output || before.is_some();
     let profile = output::detect(program, args, &output_mode);
     let ms = if timeout_ms == 0 { 600000 } else { timeout_ms };
-    let mut launch = Command::new(env::current_exe()?);
+    let (exe, state) = super::launcher();
+    if state != "available" {
+        return Err(format!("launcher: {state}").into());
+    }
+    let mut launch = Command::new(exe);
     launch
         .args(["--timeout", &format!("{ms}ms"), "--", program])
         .args(args)
@@ -133,6 +136,13 @@ fn execute(args: Value, h: &History, cancel: &AtomicBool) -> Result<Value> {
         .map_err(|e| format!("launcher: {e} (check the executable path and cwd)"))?;
     let out_pipe = child.stdout.take().unwrap();
     let err_pipe = child.stderr.take().unwrap();
+    #[cfg(unix)]
+    let drain = Arc::new(std::sync::OnceLock::new());
+    #[cfg(unix)]
+    let (out_pipe, err_pipe) = (
+        super::platform::Pipe(out_pipe, drain.clone()),
+        super::platform::Pipe(err_pipe, drain.clone()),
+    );
     let out = thread::spawn(move || Capture::read(out_pipe, profile, retain));
     let err = thread::spawn(move || Capture::read(err_pipe, profile, retain));
     let status = loop {
@@ -150,6 +160,8 @@ fn execute(args: Value, h: &History, cancel: &AtomicBool) -> Result<Value> {
         }
         thread::sleep(Duration::from_millis(10));
     };
+    #[cfg(unix)]
+    let _ = drain.set(std::time::Instant::now());
     let code = status.code().unwrap_or(125);
     let mut out = out.join().map_err(|_| "stdout reader failed")??;
     let mut err = err.join().map_err(|_| "stderr reader failed")??;
@@ -228,6 +240,7 @@ fn frame(r: &mut impl BufRead, buf: &mut Vec<u8>) -> io::Result<bool> {
 }
 
 pub fn serve() -> Result<i32> {
+    let _ = super::launcher();
     let history = Arc::new(History::default());
     let active = Arc::new(Mutex::new(Vec::<(Value, Cancel)>::new()));
     let mut workers: Vec<thread::JoinHandle<()>> = Vec::new();
@@ -237,6 +250,7 @@ pub fn serve() -> Result<i32> {
         while frame(&mut stdin, &mut buf)? {
             workers.retain(|w| !w.is_finished());
             if buf.len() > MAX_REQUEST {
+                buf = Vec::new();
                 reject(&Value::Null, -32600, "request exceeds 1 MiB")?;
                 continue;
             }

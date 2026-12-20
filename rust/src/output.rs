@@ -433,12 +433,15 @@ impl Capture {
             b = &b[y.len()..];
             start += 1;
         }
-        while let (Some(x), Some(y)) = (a.rsplit_once('\n'), b.rsplit_once('\n')) {
-            if x.1 != y.1 {
+        while let (Some(x), Some(y)) = (
+            a.split_inclusive('\n').next_back(),
+            b.split_inclusive('\n').next_back(),
+        ) {
+            if x != y {
                 break;
             }
-            a = x.0;
-            b = y.0;
+            a = &a[..a.len() - x.len()];
+            b = &b[..b.len() - y.len()];
         }
         self.raw.push(
             format!(
@@ -489,6 +492,66 @@ mod tests {
         let c = Capture::read(text.as_bytes(), Profile::Js, false).unwrap();
         let (view, cut) = c.preview(8192, "auto");
         assert!(cut && view.contains("cart.ts:82") && view.len() < 150 && c.saved.is_none());
+    }
+
+    #[test]
+    fn changed_span_preserves_terminators() {
+        for (old, new, expected) in [
+            (
+                "before\nfoo\nafter\n",
+                "before\nbar\nafter\n",
+                "[from line 2: replaced 4 bytes with 4]\nbar\n",
+            ),
+            (
+                "one\ntwo\n",
+                "one\n",
+                "[from line 2: replaced 4 bytes with 0]\n",
+            ),
+            (
+                "one",
+                "one\n",
+                "[from line 1: replaced 3 bytes with 4]\none\n",
+            ),
+            (
+                "foo\n",
+                "a\nfoo\n",
+                "[from line 1: replaced 0 bytes with 2]\na\n",
+            ),
+        ] {
+            let mut view = Capture::default();
+            view.delta(old, new);
+            assert_eq!(view.preview(MAX, "auto").0, expected)
+        }
+    }
+
+    #[test]
+    fn ansi_and_split_progress() {
+        let text = format!(
+            "10% done\r20% done\r{}100% done",
+            "\x1b[33mwarning: 失敗 🎮\x1b[0m\r\n".repeat(500)
+        );
+        let view = Capture::read(text.as_bytes(), Profile::Generic, false).unwrap();
+        assert_eq!(
+            view.preview(1024, "smart").0,
+            "[2 routine lines]\nwarning: 失敗 🎮\n[repeated 499 more times]\n100% done\n"
+        );
+    }
+
+    #[test]
+    fn diagnostic_survives_compact_overflow() {
+        let mut lines = String::new();
+        for n in 0..30000 {
+            if n == 12000 {
+                lines.push_str("config.toml\nerror: bad value\n  expected number\n")
+            }
+            lines.push_str(&format!("unique line {n}\n"));
+        }
+        let view = Capture::read(lines.as_bytes(), Profile::Go, false).unwrap();
+        let (s, cut) = view.preview(512, "auto");
+        assert!(
+            cut && s.len() <= 512
+                && s.contains("config.toml\nerror: bad value\n  expected number\n")
+        );
     }
     #[test]
     fn bounded() {
