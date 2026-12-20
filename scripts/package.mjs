@@ -58,7 +58,7 @@ try {
 
   const {setup} = await import(pathToFileURL(join(unpacked,'setup.mjs')))
   await mkdir(project)
-  const opts = {scope:'project',root:project}
+  const opts = {scope:'project',root:project,mode:'strict'}
   assert.equal((await setup(opts)).paths.length,4)
   assert.equal((await setup({...opts,apply:true})).paths.length,4)
   const config = await readFile(join(project,'.codex','config.toml'),'utf8')
@@ -67,7 +67,10 @@ try {
   const configured = JSON.parse(commands[0][1])
   assert.equal(configured,program)
   assert(config.includes('args = ["--mcp"]'))
-  assert.equal((await setup(opts)).paths.length,0)
+  const update = await setup({scope:'project',root:project})
+  assert.equal(update.mode,'strict')
+  assert.equal(update.paths.length,0)
+  assert((await readFile(join(project,'AGENTS.md'),'utf8')).includes('No fallback or bypass requests.'))
   process.stdout.write(run(process.execPath,['tests/mcp.mjs',configured],process.cwd()))
   await setup({...opts,apply:true,remove:true})
   const digest = createHash('sha256').update(await readFile(archive)).digest('hex')

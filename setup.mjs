@@ -84,12 +84,26 @@ async function replace(file, content) {
   try { await rename(tmp, file) } finally { await rm(tmp, { force: true }) }
 }
 
+// The selected policy belongs to this scope's instructions. It never changes
+// tool permissions, prompts on stdin or grants permission to bypass isolation.
+const autoHeading = '**Taxfree mode · auto**'
+const strictHeading = '**Taxfree mode · strict**'
+function withMode(template, mode) {
+  if (!template.includes(autoHeading)) throw Error('Missing Taxfree mode in bundled rules')
+  if (mode === 'auto') return template
+  return template
+    .replace(autoHeading, strictHeading + '\n\nUse only Taxfree MCP run_quiet for unattended launches. If unavailable, stop and report it. No fallback or bypass requests.')
+    .replace(/^- \*\*Auto only\.\*\* .*\r?\n/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+}
+
 // For global scope, root is the selected CODEX_HOME itself. No traversal
 // into child repositories, package downloads or automatic client restarts.
-export async function setup({ scope, root, apply = false, remove = false, executable } = {}) {
+export async function setup({ scope, root, mode, apply = false, remove = false, executable } = {}) {
   if (!['global', 'project', 'directory'].includes(scope) || !isAbsolute(root ?? '')) {
     throw Error('Choose global, project or directory and supply an absolute existing root')
   }
+  if (mode !== undefined && !['auto', 'strict'].includes(mode)) throw Error('Choose mode auto or strict')
   if (typeof apply !== 'boolean' || typeof remove !== 'boolean') throw Error('Expected boolean switches')
   if (!(await inspect(root))?.isDirectory()) throw Error('Expected an existing directory')
   root = await realpath(root)
@@ -123,13 +137,23 @@ export async function setup({ scope, root, apply = false, remove = false, execut
   }
   const override = join(root, 'AGENTS.override.md')
   const rules = await target(root, override) !== null ? override : join(root, 'AGENTS.md')
-  await plan(rules, await read(join(bundle, 'AGENTS.md')), 'rules')
+  // Preserve strict mode during unattended upgrades, even if one of the
+  // two files was removed. Never infer a downgrade from an omitted option.
+  const currentRules = await target(root, rules)
+  const currentSkill = await target(root, join(skill, 'SKILL.md'))
+  mode ??= [currentRules, currentSkill].some(s => s?.includes(strictHeading)) ? 'strict' : 'auto'
+  const bundledRules = await read(join(bundle, 'AGENTS.md'))
+  if (!remove && mode === 'strict' && currentRules === bundledRules) {
+    throw Error('Unmanaged Taxfree rules already exist. Merge the strict mode manually.')
+  }
+  await plan(rules, withMode(bundledRules, mode), 'rules')
   await plan(join(config, 'config.toml'), '[mcp_servers.taxfree]\ncommand = ' +
     JSON.stringify(binary) + '\nargs = ["--mcp"]\ntool_timeout_sec = 620', 'config')
   for (const name of ['SKILL.md', 'references/output.md']) {
-    await plan(join(skill, name), await read(join(bundle, 'skills', 'alt-tab-tax', name)), 'skill')
+    const content = await read(join(bundle, 'skills', 'alt-tab-tax', name))
+    await plan(join(skill, name), name === 'SKILL.md' ? withMode(content, mode) : content, 'skill')
   }
-  const result = { apply, remove, paths: changes.map(c => c.file) }
+  const result = { apply, remove, mode, paths: changes.map(c => c.file) }
   if (!apply || !changes.length) return result
   const existing = changes.filter(c => c.before !== null)
   if (existing.length) {
@@ -160,8 +184,20 @@ export async function setup({ scope, root, apply = false, remove = false, execut
   return result
 }
 
-if (import.meta.main) {
-  const [scope, root, ...options] = process.argv.slice(2)
-  if (options.some(x => !['--apply', '--remove'].includes(x))) throw Error('Unknown option')
-  console.log(await setup({ scope, root, apply: options.includes('--apply'), remove: options.includes('--remove') }))
+export function parseArgs([scope, root, ...options]) {
+  const values = { scope, root }
+  for (let i = 0; i < options.length; i++) {
+    const option = options[i]
+    if (option === '--mode') {
+      if (values.mode !== undefined || !['auto', 'strict'].includes(options[i + 1])) {
+        throw Error('Specify --mode auto or --mode strict once')
+      }
+      values.mode = options[++i]
+    } else if (option === '--apply') values.apply = true
+    else if (option === '--remove') values.remove = true
+    else throw Error('Unknown option ' + option)
+  }
+  return values
 }
+
+if (import.meta.main) console.log(await setup(parseArgs(process.argv.slice(2))))

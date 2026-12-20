@@ -72,6 +72,12 @@ try {
   assert.equal(child.stdout.trimEnd().toLowerCase(), cwd.toLowerCase())
   assert.equal(child.stderr.trimEnd(), 'diagnostic')
   await run('process.exitCode = 17', 17)
+  // A test failure is a command result. The same MCP session remains usable.
+  const keyTest = key => "require('node:assert/strict').equal(({D:5})[" + JSON.stringify(key) + "],5)"
+  const wrongKey = await run(keyTest('missing'),1)
+  assert.match(wrongKey.stderr, /AssertionError/)
+  await run(keyTest('D'),0)
+  console.log('Same-session retest OK: assertion failed, corrected key passed')
   await run('setTimeout(() => {}, 30000)', 124, 300)
   const noisy = await run('process.stdout.write("x".repeat(1024 * 1024))', 0, 5000, true)
   assert.equal(noisy.stdout.length, 65536)

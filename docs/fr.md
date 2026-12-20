@@ -12,15 +12,24 @@ Depuis la **version 0.4.0**, la ligne de commande et le serveur MCP sont écrits
 
 ## Installation
 
-Colle ce message dans ton agent de développement. Il te demandera d’abord où activer Alt-Tab Tax.
+Colle ce message dans ton agent et choisis le périmètre et le mode en une seule réponse.
 
 ```text
-Configure Alt-Tab Tax. Demande-moi d’abord où je veux l’activer et attends
-ma réponse.
+Configure Alt-Tab Tax. Pose les deux questions dans un seul message et attends mes deux réponses.
+Où faut-il l’activer ?
 1. Dans tous mes projets avec ce client
 2. Uniquement dans le projet en cours, à partir de sa racine
 3. Dans un dossier précis. Demande-moi son chemin et si je veux inclure
    les dépôts Git imbriqués.
+
+Quel mode faut-il utiliser ?
+- Auto (recommandé) utilise directement Taxfree MCP. Le lanceur Taxfree de confiance
+  est permis uniquement si MCP est absent dès le départ et si les règles l’autorisent.
+- Strict exige Taxfree MCP. S’il manque, arrête-toi et signale-le sans autre tentative.
+Dans les deux modes, corrige les erreurs ordinaires des tests autorisés et relance-les
+en isolation sans redemander mon accord. Arrête-toi si le lancement ou l’isolation échoue.
+Transmets ces règles aux sous-agents. Utilise setup.mjs avec --mode auto ou --mode strict
+selon mon choix ou intègre les règles à la main. Garde les consignes plus strictes.
 
 Avant ma réponse, n’utilise aucun outil, ne télécharge et ne modifie rien.
 Ensuite, suis le guide d’installation manuelle de cette page.

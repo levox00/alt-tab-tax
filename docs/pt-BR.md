@@ -12,15 +12,24 @@ A partir da **versão 0.4.0**, a CLI e o servidor MCP são escritos em Rust. Os 
 
 ## Instalação
 
-Cole a mensagem abaixo no seu agente de programação. Ele vai perguntar onde você quer ativar o Alt-Tab Tax.
+Cole a mensagem no agente e escolha o escopo e o modo em uma só resposta.
 
 ```text
-Configure o Alt-Tab Tax. Primeiro pergunte onde quero ativá-lo e aguarde
-minha resposta.
+Configure o Alt-Tab Tax. Faça as duas perguntas em uma mensagem e aguarde as duas respostas.
+Onde devo ativá-lo?
 1. Em todos os meus projetos neste cliente
 2. Somente no projeto atual, a partir da raiz do projeto
 3. Em uma pasta específica. Pergunte o caminho e se quero incluir os
    repositórios aninhados.
+
+Qual modo devo usar?
+- Auto (recomendado) usa o Taxfree MCP diretamente. Só use o iniciador confiável
+  do Taxfree se o MCP estiver ausente desde o início e as regras permitirem.
+- Estrito exige o Taxfree MCP. Na ausência dele, pare e avise sem tentar outra via.
+Nos dois modos, corrija falhas comuns nos testes autorizados e repita os testes
+isolados sem pedir nova confirmação. Pare se a inicialização ou o isolamento falhar.
+Passe as mesmas regras aos subagentes. Use setup.mjs com --mode auto ou --mode strict
+conforme minha escolha ou integre as regras manualmente. Preserve as regras mais rígidas.
 
 Antes da minha resposta, não use ferramentas, baixe arquivos nem faça alterações.
 Depois, siga as instruções de instalação manual desta página.

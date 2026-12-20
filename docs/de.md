@@ -10,15 +10,28 @@ Seit **Version 0.4.0** laufen die Kommandozeile und der MCP-Server mit Rust. Die
 
 ## Installation
 
-**Dein Agent übernimmt das Setup. Du bleibst im 1v1.** Kopiere den Prompt in deinen Coding-Agenten. Er fragt zuerst, wo Alt-Tab Tax gelten soll.
+Seit Version 0.4.1 kannst du beim Einrichten zwischen **Auto** und **Strikt** wählen. Beide Modi erlauben die Korrektur und erneute isolierte Ausführung beauftragter Tests. Bei fehlgeschlagener oder unklarer Isolation stoppt der betroffene Start. Bestehende Freigaben, Pausen und die Begrenzung auf einzelne Versuche bleiben verbindlich. Der Modus steuert die Anweisungen für den Agenten. Der Client kann weiterhin Freigaben verlangen.
+
+Für die [manuelle Installation](../README.md#install) wählst du beim Setup `--mode auto` oder `--mode strict`. Ohne Angabe bleibt der bisherige Modus erhalten. Bei einer Neuinstallation ist Auto voreingestellt.
+
+**Dein Agent übernimmt das Setup.** Wähle in einer Antwort, wo und wie Taxfree arbeiten soll.
 
 ```text
-Richte Alt-Tab Tax ein. Frag mich zuerst, wo es gelten soll, und warte
-auf meine Antwort.
+Richte Alt-Tab Tax ein. Stell beide Fragen in einer Nachricht und warte auf beide Antworten.
+Wo soll Taxfree gelten?
 1. Global – für alle meine Projekte in diesem Client
 2. Nur für das aktuelle Projekt – ab dem Projektstamm
 3. Für einen bestimmten Ordner – frag nach dem Pfad und ob verschachtelte
    Repos dazugehören sollen
+
+Welcher Modus soll gelten?
+- Auto (empfohlen) nutzt Taxfree-MCP direkt. Nur wenn MCP von Anfang an fehlt
+  und die Regeln es erlauben, darf der geprüfte Taxfree-Helfer übernehmen.
+- Strikt erlaubt nur Taxfree-MCP. Wenn es fehlt, anhalten und melden. Kein Ersatzweg.
+In beiden Modi normale Testfehler im Auftrag ohne Rückfrage korrigieren und erneut
+isoliert testen. Bei Start- oder Isolationsfehlern stoppen. Das gilt auch für Unteragenten.
+Nutze je nach Wahl setup.mjs mit --mode auto oder --mode strict oder übernimm die
+passenden Regeln manuell. Strengere Vorgaben bleiben bestehen.
 
 Nutze vor meiner Antwort keine Tools, lade nichts herunter und ändere nichts.
 Folge dann der manuellen Anleitung in https://github.com/levox00/alt-tab-tax#install

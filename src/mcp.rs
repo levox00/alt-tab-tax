@@ -47,7 +47,7 @@ struct Request {
 fn tools() -> Value {
     let string = json!({"type":"string"});
     json!({"tools":[
-        {"name":"run_quiet","description":"Run a trusted non-interactive command with the current user's file and network access. Use raw for data. Check exit_code and truncated.",
+        {"name":"run_quiet","description":"Run a trusted non-interactive command with the current user's file and network access. Use raw for data. Check exit_code, both streams and truncated. A failing test can set isError even when the launch succeeded. Never switch launch routes after a failure.",
         "inputSchema":{"type":"object","additionalProperties":false,"required":["program"],"properties":{
           "program":string,"args":{"type":"array","items":string},"cwd":{"type":"string","description":"Absolute working directory"},
           "timeout_ms":{"type":"integer","minimum":1,"maximum":86400000,"default":600000},

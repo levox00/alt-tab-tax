@@ -14,19 +14,36 @@ It's a 1v1. Your coding agent has decided that now would be a great time to show
 
 `taxfree` is a native Rust launcher for unattended commands on Windows, macOS and Linux. It sends output and exit codes back to the caller. One executable, with a CLI and a local MCP server. No tray app, injected DLL or keyboard hook.
 
-[**Rust 0.4.0**](https://github.com/levox00/alt-tab-tax/releases/tag/v0.4.0) · [Build and test](#build-and-test) · [Memory measurements](docs/development.md#windows-memory-test)
+[**Rust 0.4.1**](https://github.com/levox00/alt-tab-tax/releases/tag/v0.4.1) · [Build and test](#build-and-test) · [Memory measurements](docs/development.md#windows-memory-test)
 
 ## Install
 
-**Upgrading from 0.3.x or the Rust preview?** Download and verify the new archive below. Extract it to a new stable folder, then update the executable path in your existing MCP entry or rerun the bundled setup for the same scope. Keep your existing approval settings. Restart the client and confirm `taxfree_status` reports `0.4.0` and the new path. Prebuilt packages need no Rust toolchain.
+**Upgrading?** Download and verify the new archive below. Extract it to a new stable folder, then update the executable path in your existing MCP entry or rerun the bundled setup for the same scope. Keep your existing approval settings. Restart the client and confirm `taxfree_status` reports `0.4.1` and the new path. Prebuilt packages need no Rust toolchain.
 
-**Install with your agent** · Copy the prompt, pick a scope, get back to the match.
+**Install with your agent** · Pick a scope and a mode in one reply.
+
+| Mode | When the MCP tool is missing before the first attempt |
+| --- | --- |
+| **Auto** (recommended) | Use the trusted Taxfree launcher directly only when your existing rules permit it. |
+| **Strict** | Stop and report the missing MCP tool. No fallback or request to bypass Taxfree. |
+
+Both modes let agents and subagents correct an ordinary failed test and rerun it through the same working Taxfree route within the original task. A launcher failure or uncertain isolation stops that launch. Existing approvals, explicit pauses and one-shot limits still apply. The mode changes agent instructions. Your client can still require approval.
 
 ```text
-Set up Alt-Tab Tax by levox00. First ask me where to enable it and wait for my answer.
+Set up Alt-Tab Tax by levox00. Ask both questions in one message and wait for both answers.
+Where should it apply?
 1. Global — all my projects in this client
 2. This project only — use the current project root
 3. A specific directory — ask for its path and whether to include nested repos
+
+Which mode should I use?
+- Auto (recommended) uses Taxfree MCP directly. A trusted Taxfree fallback is only
+  allowed if MCP is missing before the first attempt and policy permits it.
+- Strict requires Taxfree MCP. If it is unavailable, stop and report. No fallback.
+In either mode, fix and retest ordinary failures within existing permissions without
+asking again. Stop on launch or isolation failure. Pass the same rules to subagents.
+Use setup.mjs with --mode auto or --mode strict as chosen, or merge the matching
+rules manually. Preserve any stricter rules.
 
 Before my answer, don't run tools, download anything or edit files.
 Then follow the manual setup in https://github.com/levox00/alt-tab-tax#install
@@ -42,13 +59,15 @@ If a restart is needed first, tell me how to finish the test.
 <details>
 <summary><strong>Optional Codex setup helper</strong> · Preview, apply, update or remove</summary>
 
-After checking the archive, keep it unpacked at a stable path. Use Node 24.2+ with the included [setup.mjs](setup.mjs). An agent should use its existing trusted file API to import the module and call `setup({scope, root})`. Follow existing launch rules when invoking the CLI. This example uses a project root.
+After checking the archive, keep it unpacked at a stable path. Use Node 24.2+ with the included [setup.mjs](setup.mjs). An agent should use its existing trusted file API to import the module and call `setup({scope, root, mode})`. Follow existing launch rules when invoking the CLI. This example uses a project root.
 
 ```sh
-node setup.mjs project /absolute/project
-node setup.mjs project /absolute/project --apply
+node setup.mjs project /absolute/project --mode auto
+node setup.mjs project /absolute/project --mode auto --apply
 node setup.mjs project /absolute/project --remove --apply
 ```
+
+To select Strict, replace `--mode auto` with `--mode strict` for both preview and apply. Use the removal command only when uninstalling. Omitting `--mode` keeps a previously selected mode and defaults to Auto on a fresh install. A preview reports the effective mode and changed paths. The helper never starts a prompt. Restart the client or start a fresh session to load changed instructions.
 
 Choose `global` with your existing absolute Codex home, `project` with a project root, or `directory` with the selected directory. Subrepositories need their own setup when they ignore parent rules. No files change without `--apply` (or `apply: true`). Preview removal with `--remove`. Apply again from a newer release to update managed files.
 
@@ -95,6 +114,12 @@ One executable can serve multiple projects. In [Codex](https://developers.openai
 If you set `CODEX_HOME`, use it in place of `~/.codex`. Codex loads project config only in trusted projects. Start the session in the chosen directory. A nested Git repo can have its own root and skip parent files. Repeat the project setup for each nested repo you want to include. Check for existing global rules before relying on a narrower scope.
 
 ### 3. Connect your agent
+
+For a manual install, use the same mode in both `AGENTS.md` and `skills/alt-tab-tax/SKILL.md`. The shipped files use Auto. For Strict, change **Taxfree mode · auto** to **Taxfree mode · strict**, remove the bullets marked **Auto only.** and place this line below the heading in both files.
+
+> Use only Taxfree MCP run_quiet for unattended launches. If unavailable, stop and report it. No fallback or bypass requests.
+
+Keep any stricter rules already in force. If upgrading by hand, update the instructions as well as the executable.
 
 For Codex, copy the packaged `skills/alt-tab-tax` directory into your selected `skills` directory under Codex home or `.agents/skills` in the chosen project or folder. Preserve custom skills.
 
