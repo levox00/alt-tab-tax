@@ -1,5 +1,9 @@
 ![Alt-Tab Tax. Productivity tax evasion.](docs/banner.svg)
 
+> **Rust development branch** · [Build, test and compare memory use](rust/README.md) · [Rust CI](https://github.com/levox00/alt-tab-tax/actions/workflows/rust.yml?query=branch%3Acodex%2Frust-rebuild)
+>
+> The release links and installer instructions below still refer to the stable Go build. The Rust executable lives under `rust/target/release/` after compilation.
+
 **English** · [Deutsch](docs/de.md) · [简体中文](docs/zh-CN.md) · [日本語](docs/ja.md) · [한국어](docs/ko.md) · [Español](docs/es.md) · [Português (Brasil)](docs/pt-BR.md) · [Français](docs/fr.md)
 
 https://github.com/user-attachments/assets/8c7885d0-917b-4625-93c8-3d875eb6f8c2
