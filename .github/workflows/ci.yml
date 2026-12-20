@@ -43,22 +43,27 @@ jobs:
       - run: go mod verify
       - run: go vet ./...
       - run: go test ./...
+      - run: node tests/setup.mjs
       - name: Build and verify Windows
         if: runner.os == 'Windows'
         run: |
           go build -trimpath -ldflags '-H=windowsgui -s -w' -o taxfree.exe ./cmd/taxfree
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./taxfree.exe --doctor | Out-String
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node tests/mcp.mjs ./taxfree.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          tar.exe -a -cf alt-tab-tax-${{ matrix.platform }}.zip taxfree.exe README.md AGENTS.md THIRD_PARTY_NOTICES.txt docs/banner.svg docs/de.md docs/zh-CN.md docs/ja.md docs/ko.md docs/es.md docs/pt-BR.md docs/fr.md
+          tar.exe -a -cf alt-tab-tax-${{ matrix.platform }}.zip taxfree.exe README.md AGENTS.md setup.mjs skills/alt-tab-tax THIRD_PARTY_NOTICES.txt docs/banner.svg docs/de.md docs/zh-CN.md docs/ja.md docs/ko.md docs/es.md docs/pt-BR.md docs/fr.md
       - name: Build and verify Unix
         if: runner.os != 'Windows'
         shell: bash
         run: |
           go build -trimpath -ldflags '-s -w' -o taxfree ./cmd/taxfree
+          ./taxfree --doctor
+          ./taxfree --check-quiet
           node tests/unix.mjs ./taxfree
           node tests/mcp.mjs ./taxfree
-          tar -czf alt-tab-tax-${{ matrix.platform }}.tar.gz taxfree README.md AGENTS.md THIRD_PARTY_NOTICES.txt docs/banner.svg docs/de.md docs/zh-CN.md docs/ja.md docs/ko.md docs/es.md docs/pt-BR.md docs/fr.md
+          tar -czf alt-tab-tax-${{ matrix.platform }}.tar.gz taxfree README.md AGENTS.md setup.mjs skills/alt-tab-tax THIRD_PARTY_NOTICES.txt docs/banner.svg docs/de.md docs/zh-CN.md docs/ja.md docs/ko.md docs/es.md docs/pt-BR.md docs/fr.md
       - name: Save tested package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

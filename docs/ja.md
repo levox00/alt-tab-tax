@@ -98,6 +98,14 @@ tool_timeout_sec = 620
 
 </details>
 
+## Smart Output
+
+MCP の `run_quiet` は、対応するビルドやテストの定型出力をまとめます。`exit_code` と `truncated` を確認してください。コード、JSON、差分には `output_mode: "raw"` を使います。CLI の出力は変わりません。
+
+機密情報を含まないログは `retain_output: true` を指定すると `read_output` で再確認できます。メモリ内に最大 4 件を最長 10 分間保持し、各ストリームの上限は 4 MiB です。`delta_from` は同じコマンドを再実行して差分を示します。`--check-quiet` はウィンドウを開かずに分離を確認します。
+
+[Smart Output](../README.md#smart-output) · [Setup](../README.md#install) · [Skill](../skills/alt-tab-tax/SKILL.md)
+
 ## フォーカスの確認
 
 Windows ではゲームを終えてから、すでに開いている PowerShell で `.\taxfree.exe --check 2>&1 | Out-String` を実行します。テスト用ウィンドウが 12 回フォーカスの取得を試みる間、ウィンドウを切り替えないでください。期待値は `foreground_changes=0` です。macOS と Linux の `taxfree --check` は起動環境を検証するだけで、フォーカスの変化は測定しません。

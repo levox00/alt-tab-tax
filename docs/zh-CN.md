@@ -97,6 +97,14 @@ tool_timeout_sec = 620
 
 </details>
 
+## Smart Output
+
+在 MCP 中，`run_quiet` 会合并常见构建和测试中的重复输出。请检查 `exit_code` 和 `truncated`。读取代码、JSON 和差异时请用 `output_mode: "raw"`。命令行输出保持不变。
+
+对于不含敏感信息的日志，可设置 `retain_output: true`，随后通过 `read_output` 分页读取。内存中最多保留四次运行记录，最长十分钟，每个输出流上限为 4 MiB。`delta_from` 会重新运行同一命令并显示变化。`--check-quiet` 可在不开窗的情况下检查隔离。
+
+[Smart Output](../README.md#smart-output) · [Setup](../README.md#install) · [Skill](../skills/alt-tab-tax/SKILL.md)
+
 ## 检查焦点
 
 在 Windows 上，请在游戏结束后，在已打开的 PowerShell 中运行 `.\taxfree.exe --check 2>&1 | Out-String`。测试窗口会尝试获取焦点 12 次。期间不要切换窗口，预期结果为 `foreground_changes=0`。在 macOS 和 Linux 上，`taxfree --check` 只检查启动环境，不测量焦点变化。

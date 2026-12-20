@@ -102,6 +102,14 @@ Ouvre une nouvelle session dans le dossier choisi et demande à l’agent d’ap
 
 </details>
 
+## Smart Output
+
+Avec MCP, `run_quiet` regroupe les lignes répétitives des compilations et tests reconnus. Vérifiez `exit_code` et `truncated`. Utilisez `output_mode: "raw"` pour le code, le JSON et les différences. La sortie de la CLI reste intacte.
+
+Activez `retain_output: true` pour relire les journaux sans données sensibles avec `read_output`. La mémoire conserve au plus quatre exécutions pendant dix minutes, avec une limite de 4 Mio par flux. `delta_from` compare deux exécutions de la même commande. `--check-quiet` vérifie l’isolation sans ouvrir de fenêtre.
+
+[Smart Output](../README.md#smart-output) · [Setup](../README.md#install) · [Skill](../skills/alt-tab-tax/SKILL.md)
+
 ## Vérifie le focus
 
 Sous Windows, en dehors d’une partie, exécute `.\taxfree.exe --check 2>&1 | Out-String` dans une fenêtre PowerShell déjà ouverte. La fenêtre de test tente de prendre le focus 12 fois. Ne change pas de fenêtre pendant le test. Le résultat attendu est `foreground_changes=0`. Sous macOS et Linux, `taxfree --check` vérifie l’environnement d’exécution sans mesurer les changements de focus.

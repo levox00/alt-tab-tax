@@ -11,9 +11,16 @@ import (
 	"github.com/levox00/alt-tab-tax/internal/isolation"
 )
 
-var version = "0.2.0"
+var version = "0.3.0"
 
 func main() {
+	if len(os.Args) == 3 && os.Args[1] == "--quiet-child" {
+		if err := focus.QuietChild(os.Args[2]); err != nil {
+			fmt.Fprintln(os.Stderr, "quiet check:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) == 3 && os.Args[1] == "--focus-child" {
 		if err := focus.Child(os.Args[2]); err != nil {
 			fmt.Fprintln(os.Stderr, "probe:", err)
@@ -25,6 +32,8 @@ func main() {
 	timeout := flags.Duration("timeout", 10*time.Minute, "wall time limit, e.g. 30s or 1h")
 	printVersion := flags.Bool("version", false, "print version")
 	mcpMode := flags.Bool("mcp", false, "serve the run_quiet tool over local stdio")
+	diagnose := flags.Bool("doctor", false, "report executable and working directory without starting a child")
+	quiet := flags.Bool("check-quiet", false, "verify isolation without creating a test window")
 	check := flags.Bool("check", false, focus.CheckHelp)
 	flags.Usage = func() {
 		fmt.Fprintln(flags.Output(), "Alt-Tab Tax | Productivity tax evasion")
@@ -36,9 +45,20 @@ func main() {
 		flags.SetOutput(os.Stdout)
 	}
 	flags.Parse(os.Args[1:])
-	if (*check || *mcpMode || *printVersion) && len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "taxfree: use --check, --version or --mcp by itself")
+	if (*diagnose || *quiet || *check || *mcpMode || *printVersion) && len(os.Args) != 2 {
+		fmt.Fprintln(os.Stderr, "taxfree: use --doctor, --check-quiet, --check, --version or --mcp by itself")
 		os.Exit(2)
+	}
+	if *diagnose || *quiet {
+		run := doctor
+		if *quiet {
+			run = focus.QuietCheck
+		}
+		if err := run(); err != nil {
+			fmt.Fprintln(os.Stderr, "taxfree:", err)
+			os.Exit(1)
+		}
+		return
 	}
 	if *check {
 		if err := focus.Check(); err != nil {

@@ -97,6 +97,16 @@ Starte eine neue Agentensitzung im gewählten Ordner. Lass den Agenten **taxfree
 
 </details>
 
+## Smart Output
+
+Im MCP-Modus fasst `run_quiet` bei bekannten Builds und Tests Routinezeilen zusammen. Fehler bleiben möglichst mit Kontext sichtbar. Prüfe `exit_code` und `truncated`. Nutze `output_mode: "raw"` für Code, Diffs und JSON. Die CLI reicht Daten unverändert durch.
+
+Mit `retain_output: true` kannst du nicht vertrauliche Ausgaben über `read_output` nachlesen. Bis zu vier Läufe bleiben für höchstens zehn Minuten im Arbeitsspeicher, maximal 4 MiB je Datenstrom. `delta_from` vergleicht einen erneuten Lauf desselben Befehls. `token_budget` begrenzt die Textmenge vorsichtig in UTF-8-Bytes.
+
+`taxfree_status` prüft Version, Programm und Arbeitsverzeichnis ohne Prozessstart. `--check-quiet` prüft die Isolation ohne Testfenster.
+
+[Smart Output](../README.md#smart-output) · [Setup](../README.md#install) · [Skill](../skills/alt-tab-tax/SKILL.md)
+
 ## Fokus prüfen
 
 Unter Windows misst `.\taxfree.exe --check 2>&1 | Out-String` in einer bereits geöffneten PowerShell zwölf Fokusversuche. Teste außerhalb einer Runde und wechsle während der Messung das Fenster nicht. Erwartet wird `foreground_changes=0`. Unter macOS und Linux prüft `taxfree --check` die Startumgebung ohne Fenster. Es misst dort keine Fokuswechsel.

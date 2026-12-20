@@ -17,6 +17,9 @@ import (
 
 const CheckHelp = "verify the headless launch environment without opening a window"
 
+func QuietCheck() error              { return Check() }
+func QuietChild(parent string) error { return Child(parent) }
+
 func Check() error {
 	self, err := os.Executable()
 	if err != nil {
