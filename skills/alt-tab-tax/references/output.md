@@ -14,7 +14,7 @@ These options need Taxfree 0.3.0 or later. Omit unsupported options on older ins
 For a known build on Windows, substitute real paths.
 
 ```json
-{"program":"C:\\Go\\bin\\go.exe","args":["test","./..."],"cwd":"D:\\work\\app","timeout_ms":120000,"retain_output":true}
+{"program":"C:\\Users\\alex\\.cargo\\bin\\cargo.exe","args":["test","--locked"],"cwd":"D:\\work\\app","timeout_ms":120000,"retain_output":true}
 ```
 
 Read one page with **taxfree / read_output**. Follow `next_offset` in bytes until `eof`. Start at zero separately for each stream.

@@ -1,9 +1,5 @@
 ![Alt-Tab Tax. Productivity tax evasion.](docs/banner.svg)
 
-> **Rust development branch** · [Build, test and compare memory use](rust/README.md) · [Rust CI](https://github.com/levox00/alt-tab-tax/actions/workflows/rust.yml?query=branch%3Acodex%2Frust-rebuild)
->
-> The release links and installer instructions below still refer to the stable Go build. The Rust executable lives under `rust/target/release/` after compilation.
-
 **English** · [Deutsch](docs/de.md) · [简体中文](docs/zh-CN.md) · [日本語](docs/ja.md) · [한국어](docs/ko.md) · [Español](docs/es.md) · [Português (Brasil)](docs/pt-BR.md) · [Français](docs/fr.md)
 
 https://github.com/user-attachments/assets/8c7885d0-917b-4625-93c8-3d875eb6f8c2
@@ -16,9 +12,13 @@ https://github.com/user-attachments/assets/8c7885d0-917b-4625-93c8-3d875eb6f8c2
 
 It's a 1v1. Your coding agent has decided that now would be a great time to show you PowerShell.
 
-`taxfree` runs unattended commands on Windows, macOS and Linux. It sends output and exit codes back to the caller. One executable, with a CLI and a local MCP server. No tray app, injected DLL or keyboard hook.
+`taxfree` is a native Rust launcher for unattended commands on Windows, macOS and Linux. It sends output and exit codes back to the caller. One executable, with a CLI and a local MCP server. No tray app, injected DLL or keyboard hook.
+
+[**Rust 0.4.0**](https://github.com/levox00/alt-tab-tax/releases/tag/v0.4.0) · [Build and test](#build-and-test) · [Memory measurements](docs/development.md#windows-memory-test)
 
 ## Install
+
+**Upgrading from 0.3.x or the Rust preview?** Download and verify the new archive below. Extract it to a new stable folder, then update the executable path in your existing MCP entry or rerun the bundled setup for the same scope. Keep your existing approval settings. Restart the client and confirm `taxfree_status` reports `0.4.0` and the new path. Prebuilt packages need no Rust toolchain.
 
 **Install with your agent** · Copy the prompt, pick a scope, get back to the match.
 
@@ -144,7 +144,7 @@ cart.ts:82 expected 19.99, received 24.99
 Tests: 1 failed, 9999 passed
 ```
 
-The [10,000-line fixture](https://github.com/levox00/alt-tab-tax/blob/main/internal/output/capture_test.go) goes from 270,044 bytes to 113 with the failure in the middle. That's one synthetic log. Results depend on the command and its output.
+The [Rust regression test](https://github.com/levox00/alt-tab-tax/blob/main/src/output.rs) checks that the assertion survives among 9,999 passing cases in a preview under 150 bytes. Results depend on the command and its output.
 
 <details>
 <summary><strong>Choose a preview, read a saved log or compare two runs</strong></summary>
@@ -161,7 +161,7 @@ The [10,000-line fixture](https://github.com/levox00/alt-tab-tax/blob/main/inter
 For a repeatable, non-sensitive build, pass real absolute paths to `run_quiet`.
 
 ```json
-{"program":"/usr/local/go/bin/go","args":["test","./..."],"cwd":"/work/app","token_budget":2048,"retain_output":true}
+{"program":"/home/alex/.cargo/bin/cargo","args":["test","--locked"],"cwd":"/work/app","token_budget":2048,"retain_output":true}
 ```
 
 Check `exit_code` and `truncated`. A true flag means a partial, condensed or delta response. `stdout_reduced` and `stderr_reduced` identify shortened previews. A heuristic can miss important text. For a saved log, pass the returned ID to `read_output` to inspect it without running the build again.
@@ -245,27 +245,16 @@ The launcher never changes focus back or switches the input desktop. Windows rec
 
 ## Build and test
 
-Go 1.26+ and Node 24 for integration tests. On Linux and macOS run the following from the repository root.
+Use the current stable Rust toolchain and Node.js 24.2+ for integration tests. Run these commands from the repository root through your trusted isolated launcher.
 
-```sh
-go mod verify
-go vet ./...
-go test ./...
-CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o taxfree ./cmd/taxfree
+```text
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+cargo build --release --locked
 node tests/setup.mjs
-node tests/unix.mjs ./taxfree
-node tests/mcp.mjs ./taxfree
 ```
 
-On Windows keep `-H=windowsgui` in release builds. A default console build could open a window before the first line of Go runs.
+The executable is `target/release/taxfree.exe` on Windows and `target/release/taxfree` on macOS and Linux. The Windows build uses the GUI subsystem to avoid creating a console at startup. The CLI and MCP server share one binary.
 
-```powershell
-go mod verify
-go vet ./...
-go test ./...
-go build -trimpath -ldflags '-H=windowsgui -s -w' -o bin/taxfree.exe ./cmd/taxfree
-node tests/setup.mjs
-node tests/mcp.mjs ./bin/taxfree.exe
-```
-
-The Windows suite exercises Unicode argv, binary pipes, both Windows shells, timeouts and three generations of real processes. Run `--check` separately on an unlocked desktop. [Third-party notices](THIRD_PARTY_NOTICES.txt).
+See the [platform tests, packaging and memory measurements](docs/development.md), [third-party notices](THIRD_PARTY_NOTICES.txt) and [native CI runs](https://github.com/levox00/alt-tab-tax/actions/workflows/ci.yml). The previous Go implementation is preserved in [v0.3.0](https://github.com/levox00/alt-tab-tax/tree/v0.3.0).

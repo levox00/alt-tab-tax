@@ -8,6 +8,8 @@
 
 [Descargas](https://github.com/levox00/alt-tab-tax/releases/latest) · [Reglas del agente](../AGENTS.md) · [Detalles técnicos y pruebas (en inglés)](../README.md)
 
+Desde la **versión 0.4.0**, la CLI y el servidor MCP están escritos en Rust. Los paquetes precompilados no requieren instalar Rust. Para actualizar, extrae el archivo verificado en otra carpeta, cambia la ruta del ejecutable en la configuración MCP existente y reinicia el cliente. Comprueba la ruta y la versión con `taxfree_status`.
+
 ## Instalación
 
 Copia este mensaje en tu agente de programación. Primero te preguntará dónde quieres activar Alt-Tab Tax.

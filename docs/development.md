@@ -1,6 +1,6 @@
 # Taxfree in Rust
 
-The `codex/rust-rebuild` branch adds a standalone Rust launcher and stdio MCP server. The Go implementation remains available for comparison. Building this preview leaves your installed server and configuration alone.
+The CLI and MCP server share one native executable. Building from source leaves your installed server and configuration alone. See the [installation guide](../README.md#install) to switch a client to a new build.
 
 ## What stays resident
 
@@ -13,43 +13,48 @@ Each connected client owns its own process and log history. The idle server wait
 
 ## Build and verify
 
-Use stable Rust and Node 24. From the repository root, run these through your trusted isolated launcher. Each line is a separate command.
+Use stable Rust and Node 24.2+. From the repository root, run these through your trusted isolated launcher. Each line is a separate command.
 
 ```text
-cargo test --locked --manifest-path rust/Cargo.toml
-cargo build --locked --release --manifest-path rust/Cargo.toml
+cargo test --locked
+cargo build --locked --release
+node tests/setup.mjs
 ```
 
 Windows x64
 
 ```text
-rust/target/release/taxfree.exe --check-quiet
-node rust/windows.mjs rust/target/release/taxfree.exe
-node tests/mcp.mjs rust/target/release/taxfree.exe
-node rust/lifecycle.mjs rust/target/release/taxfree.exe
+target/release/taxfree.exe --check-quiet
+node tests/windows.mjs target/release/taxfree.exe
+node tests/mcp.mjs target/release/taxfree.exe
+node tests/lifecycle.mjs target/release/taxfree.exe
 ```
 
 Linux and macOS
 
 ```text
-node tests/unix.mjs rust/target/release/taxfree
-node tests/mcp.mjs rust/target/release/taxfree
-node rust/lifecycle.mjs rust/target/release/taxfree
+node tests/unix.mjs target/release/taxfree
+node tests/mcp.mjs target/release/taxfree
+node tests/lifecycle.mjs target/release/taxfree
 ```
 
-The [CI workflow](../.github/workflows/rust.yml) runs native Windows x64, Linux x64 and ARM64, and both Intel and Apple silicon macOS jobs. The shared [MCP tests](../tests/mcp.mjs) exercise the same protocol as the Go build. [Lifecycle tests](lifecycle.mjs) check that a second request can finish while another is busy and verify that the test child exits after cancellation and EOF.
+The [CI workflow](https://github.com/levox00/alt-tab-tax/actions/workflows/ci.yml) tests Windows x64, Linux x64 and ARM64, and both Intel and Apple silicon macOS. Lifecycle tests check parallel commands, explicit cancellation and cleanup when the client closes stdin. The Windows suite also checks CMD, PowerShell and three generations of processes on a private desktop.
+
+## Release archives
+
+After a locked release build in a clean checkout, run `rustc --print sysroot` using the same toolchain. Pass the resulting directory as one argument to `node scripts/package.mjs`. The script stages an explicit list of files including the toolchain’s standard library notices, creates a ZIP or tarball in `target/`, then extracts it in a temporary directory. It compares all files, checks the version, architecture and isolation, installs the package in a disposable project and runs the MCP tests with the unpacked executable. Only publish archives that passed these checks for the same commit, along with `SHA256SUMS.txt`.
 
 ## Windows memory test
 
-Use Python with psutil and the optimized binaries you want to compare. For example, with the Go executable at `bin/taxfree.exe` and the Rust build above, run through your usual isolated launcher.
+Use Python with psutil and the optimized binaries you want to compare. For example, with an earlier executable at `bin/taxfree.exe` and the Rust build above, run through your usual isolated launcher.
 
 ```text
-python rust/idle.py bin/taxfree.exe rust/target/release/taxfree.exe
+python tests/idle.py bin/taxfree.exe target/release/taxfree.exe
 ```
 
 Each row reports the median of three new stdio servers. The client initializes MCP, lists tools and waits a second before sampling. The second row does ten isolated version calls before waiting. The client closes stdin and verifies each server exits. RSS includes shared resident pages. USS measures resident pages unique to that server. No log retention or working-set trimming is enabled.
 
-Local Windows x64 comparison in MiB, from one run of [idle.py](idle.py) with three binaries
+Historical Windows x64 measurements in MiB from [idle.py](https://github.com/levox00/alt-tab-tax/blob/main/tests/idle.py). The Rust row measures the preview build. Rerun the benchmark to measure 0.4.0 on your machine.
 
 | Server | Idle USS | USS after 10 calls | Idle RSS | RSS after 10 calls |
 | --- | ---: | ---: | ---: | ---: |

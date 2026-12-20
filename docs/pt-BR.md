@@ -8,6 +8,8 @@ O `taxfree` executa comandos em segundo plano no Windows, macOS e Linux. Ele dev
 
 [Downloads](https://github.com/levox00/alt-tab-tax/releases/latest) · [Regras do agente](../AGENTS.md) · [Detalhes técnicos e testes (em inglês)](../README.md)
 
+A partir da **versão 0.4.0**, a CLI e o servidor MCP são escritos em Rust. Os pacotes prontos dispensam a instalação do Rust. Para atualizar, extraia o arquivo verificado em uma nova pasta, altere o caminho do executável na configuração MCP existente e reinicie o cliente. Confira o caminho e a versão com `taxfree_status`.
+
 ## Instalação
 
 Cole a mensagem abaixo no seu agente de programação. Ele vai perguntar onde você quer ativar o Alt-Tab Tax.

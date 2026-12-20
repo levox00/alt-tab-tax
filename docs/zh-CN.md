@@ -8,6 +8,8 @@
 
 [下载](https://github.com/levox00/alt-tab-tax/releases/latest) · [智能体规则](../AGENTS.md) · [技术说明与测试（英文）](../README.md)
 
+从 **0.4.0 版**开始，命令行工具和 MCP 服务器均使用 Rust 编写。使用预编译包无需安装 Rust。升级时，请将校验过的压缩包解压到新文件夹，更新现有 MCP 配置中的可执行文件路径，然后重启客户端。通过 `taxfree_status` 确认路径和版本。
+
 ## 安装
 
 把下面的提示词复制给编程智能体。它会先问你在哪些项目中启用 Alt-Tab Tax。

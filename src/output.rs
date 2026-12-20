@@ -209,6 +209,7 @@ struct Lines {
     skip_lf: bool,
     oversize: bool,
     data: bool,
+    seen_content: bool,
     last: String,
     copies: usize,
     folded: usize,
@@ -263,7 +264,7 @@ impl Lines {
         let mut bytes = std::mem::take(&mut self.pending);
         if self.oversize {
             self.oversize = false;
-            if self.count == 0 {
+            if !self.seen_content {
                 self.data = true;
                 return;
             }
@@ -275,7 +276,7 @@ impl Lines {
         let line = without_colors(&raw);
         let s = line.trim();
         if s.contains('\0')
-            || self.count == 0
+            || !self.seen_content
                 && (s.starts_with('{')
                     || s.starts_with("diff --git ")
                     || s.strip_prefix('[').is_some_and(|r| {
@@ -288,6 +289,7 @@ impl Lines {
             self.data = true;
             return;
         }
+        self.seen_content |= !s.is_empty();
         if self.copies > 0 && self.last == line {
             self.changed = true;
             self.copies += 1;
@@ -482,6 +484,57 @@ pub fn previews(a: &Capture, b: &Capture, mode: &str, budget: usize) -> [(String
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn command_profiles() {
+        use Profile::*;
+        for (command, expected, sample) in [
+            ("go.exe test ./...", Go, "ok  \tfoo/bar"),
+            ("cargo test --locked", Cargo, "test check_123 ... ok"),
+            ("node npm-cli.js run build", Js, "PASS tests/one.js"),
+            ("npm test", Js, "✓ spec"),
+            (
+                "python3 -m pytest",
+                Python,
+                "test_x.py::test_pass PASSED [ 89%]",
+            ),
+            ("git fetch", Git, "Receiving objects: 80%"),
+            ("git diff", Plain, ""),
+            ("git status --porcelain", Plain, ""),
+            ("go test -json", Plain, ""),
+            ("cargo check --message-format=json", Plain, ""),
+            ("node app.js", Plain, ""),
+            ("cmd.exe /c npm test", Plain, ""),
+        ] {
+            let mut parts = command.split_whitespace();
+            let exe = parts.next().unwrap();
+            let args = parts.map(String::from).collect::<Vec<_>>();
+            assert_eq!(detect(exe, &args, "auto"), expected, "{command}");
+            assert_eq!(detect(exe, &args, "raw"), Plain);
+            assert!(sample.is_empty() || routine(expected, sample), "{sample}");
+        }
+    }
+
+    #[test]
+    fn data_survives_leading_whitespace() {
+        for start in ["\n {\"hello\":1}\n", "\r\n[1,2,3]\n", "diff --git a b\n"] {
+            let text = format!("{start}{}", "PASS data\n".repeat(200));
+            let c = Capture::read(text.as_bytes(), Profile::Js, false).unwrap();
+            assert_eq!(c.preview(MAX, "auto"), (text, false));
+        }
+    }
+
+    #[test]
+    fn budget_is_shared_across_utf8_streams() {
+        let input = "🎮".repeat(10000);
+        let full = Capture::read(input.as_bytes(), Profile::Plain, false).unwrap();
+        let short = Capture::read(&b"abc"[..], Profile::Plain, false).unwrap();
+        for (out, err) in [(&full, &short), (&short, &full), (&full, &full)] {
+            let [(a, _), (b, _)] = previews(out, err, "raw", 513);
+            assert!((507..=513).contains(&(a.len() + b.len())));
+            assert!(!a.contains('�') && !b.contains('�'));
+        }
+    }
+
     #[test]
     fn large_log() {
         let text = format!(

@@ -6,6 +6,8 @@
 
 [**Installation**](#installation) · [Downloads](https://github.com/levox00/alt-tab-tax/releases/latest) · [Agentenregeln](../AGENTS.md) · [Technik und Tests](../README.md)
 
+Seit **Version 0.4.0** laufen die Kommandozeile und der MCP-Server mit Rust. Die fertigen Pakete enthalten alles, was du für den Launcher brauchst. Beim Update das geprüfte Archiv in einen neuen Ordner entpacken, den Programmpfad im bestehenden MCP-Eintrag ändern und den Client neu starten. Prüfe mit `taxfree_status` den Pfad und die Version.
+
 ## Installation
 
 **Dein Agent übernimmt das Setup. Du bleibst im 1v1.** Kopiere den Prompt in deinen Coding-Agenten. Er fragt zuerst, wo Alt-Tab Tax gelten soll.
